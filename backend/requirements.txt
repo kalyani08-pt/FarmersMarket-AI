@@ -1,0 +1,12 @@
+
+Flask
+Flask-Cors
+python-dotenv
+psycopg[binary,pool]
+clerk-backend-api
+gunicorn
+pandas
+numpy
+scikit-learn
+joblib
+pytest
