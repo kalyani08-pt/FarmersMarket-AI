@@ -1,3 +1,4 @@
+import ProduceArt from './ProduceArt'
 import { useEffect, useState, useCallback } from 'react'
 import { useAuth } from '@clerk/react'
 import { PackageCheck, X, LoaderCircle } from 'lucide-react'
@@ -129,7 +130,7 @@ export default function ConsumerOrders({ onClose, onChanged }) {
                   <div className="order-item-row" key={index}>
 
                     <span>
-                      {item.product_name}
+                      <ProduceArt small name={item.product_name}/> {item.product_name}
                       {' × '}{item.quantity} {item.unit}
                     </span>
 

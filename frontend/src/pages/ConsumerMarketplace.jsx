@@ -7,7 +7,7 @@ import {
 import { useAuth } from '@clerk/react'
 
 import {
-  ShoppingBasket,
+  ShoppingBasket, Apple, Milk, Wheat, Leaf, Carrot, Flower2, Bean, Flame, ArrowRight,
   ShoppingCart as CartIcon,
   PackageCheck,
   Search,
@@ -28,6 +28,10 @@ import {
 } from '../services/api'
 
 import '../marketplace.css'
+
+
+const symbols = { Fruits: Apple, Dairy: Milk, Grains: Wheat, Vegetables: Carrot,
+  'Organic Produce': Leaf, Pulses: Bean, Spices: Flame }
 
 const initialFilters = {
   search: '',
@@ -137,44 +141,41 @@ export default function ConsumerMarketplace({ profile }) {
 
   return (
 
-    <main className="dashboard-page market-dashboard">
-
-      <div className="dashboard-welcome">
-
-        <span className="eyebrow">
-          <ShoppingBasket size={18} />
-          Consumer Marketplace
-        </span>
-
-        <h1>Fresh produce, directly from farmers.</h1>
-
-        <p>
-          Welcome, {profile.full_name}.
-          Discover local farms and fresh produce.
-        </p>
-
-      </div>
-
-      <div className="consumer-shortcuts">
-
-        <button
-          className="btn btn-primary"
-          onClick={() => setCartOpen(true)}
-        >
-          <CartIcon size={20} />
-          Shopping Cart
+    <main className="journal">
+      <div className="journal-tools">
+        <span>Welcome, {profile.full_name}</span>
+        <button className="btn btn-outline" onClick={() => setOrdersOpen(true)}>
+          <PackageCheck size={17} /> My Orders
         </button>
-
-        <button
-          className="btn btn-outline"
-          onClick={() => setOrdersOpen(true)}
-        >
-          <PackageCheck size={20} />
-          My Orders
+        <button className="btn btn-primary" onClick={() => setCartOpen(true)}>
+          <CartIcon size={17} /> Shopping Cart
         </button>
-
       </div>
-
+      <div className="journal-layout">
+        <aside>
+          <h2>Freshness<br/>you can see.</h2>
+          <nav aria-label="Browse categories">
+            {[{ id: '', name: 'All produce' }, ...categories].map(({ id, name }) => {
+              const Icon = id === '' ? ShoppingBasket : symbols[name] || Flower2
+              return <button key={id} aria-pressed={filters.category === String(id)}
+                onClick={() => {
+                  const next = { ...filters, category: String(id) }
+                  setFilters(next)
+                  setMessage('')
+                  loadProducts(next)
+                }}>
+                <Icon size={19} strokeWidth={1.6} /> {name}
+              </button>
+            })}
+          </nav>
+          <div className="journal-herbs" aria-hidden="true"><Wheat/><Flower2/><Leaf/></div>
+        </aside>
+        <div className="journal-body">
+          <section className="journal-hero">
+            <h1>Straight from<br/>the <em>farm.</em></h1>
+            <a className="btn btn-primary" href="#produce">Shop now <ArrowRight size={17}/></a>
+          </section>
+          <section id="produce" tabIndex={-1} aria-label="Shop produce">
       <MarketplaceFilters
         filters={filters}
         categories={categories}
@@ -188,7 +189,7 @@ export default function ConsumerMarketplace({ profile }) {
           <h2>Explore Produce</h2>
 
           <p>
-            {products.length} listings shown.
+            {products.length} {products.length === 1 ? 'listing' : 'listings'} shown.
             Prices are displayed per listed unit.
           </p>
         </div>
@@ -227,7 +228,7 @@ export default function ConsumerMarketplace({ profile }) {
 
       ) : products.length ? (
 
-        <div className="product-grid">
+        <div className="product-grid journal-products">
 
           {products.map(product => (
 
@@ -263,6 +264,10 @@ export default function ConsumerMarketplace({ profile }) {
         </div>
 
       )}
+
+          </section>
+        </div>
+      </div>
 
       {cartOpen && (
 

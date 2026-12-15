@@ -1,0 +1,145 @@
+@import './journal.css';
+
+:root {
+  --primary:#244c30; --primary-dark:#163922; --primary-light:#e9eddf;
+  --text:#233327; --muted:#586356; --cream:#fbf8ef; --white:#fffefa;
+  --border:#e3dfd1; --orange:#ac6024;
+  --shadow:0 5px 20px #3c361611;
+  --book:Georgia, 'Times New Roman', serif;
+  font-family:'Segoe UI',system-ui,sans-serif;
+  font-synthesis:style;
+}
+body {background:var(--cream)}
+.navbar {background:#fffdf6;border-bottom:1px solid var(--border);padding-block:14px}
+.navbar .brand-name {font:700 clamp(20px,2vw,29px)/1.12 var(--book);letter-spacing:-1.1px}
+.brand-icon {border-radius:50% 50% 50% 12%}
+.btn {border-radius:11px;min-height:42px}
+.btn-primary {box-shadow:0 3px 6px #193f2315}
+.btn-outline {background:#fffefa}
+.eyebrow {font-size:11px;letter-spacing:.11em;text-transform:uppercase}
+.landing-page .hero,.market-dashboard .dashboard-welcome {
+  display:block;position:relative;isolation:isolate;
+  background:linear-gradient(90deg,#fff8ebfa 0%,#fff8ebd9 31%,#fff8eb00 65%),
+    url('./assets/journal-hero.jpg') center/cover;
+  border-radius:28px;overflow:hidden;
+}
+.landing-page .hero {width:min(95%,1490px);margin:24px auto 0;padding:clamp(50px,6vw,110px) 5%}
+.hero .hero-content {max-width:55%;text-align:left}
+.hero .hero-actions {justify-content:flex-start}
+.landing-page .hero h1,.section-heading :is(h1,h2),.role-card h2,.registration-form h2,
+.feature-card h3,.market-section-header h2,.dashboard-welcome h1,.market-empty h3,.product-content h3,.fm-trend>summary {
+  font-family:var(--book);font-weight:400;letter-spacing:-.035em;line-height:1.08;
+}
+.landing-page .hero h1 {font-size:clamp(44px,5.2vw,84px);color:#2c291c}
+.hero h1 span,.journal-hero em {font-style:italic}
+.hero .hero-description {font-size:clamp(15px,1.2vw,18px);line-height:1.65;color:#354432;max-width:410px;margin:0}
+.feature-section {background:transparent;padding-top:60px}
+.feature-section .section-heading h2 {font-size:clamp(36px,4vw,58px)}
+.feature-section .feature-card,.role-grid .role-card {padding:12px 12px 28px;position:relative;background:#fffefa;border:1px solid var(--border);overflow:hidden}
+.feature-section .feature-card:before,.role-grid .role-card:before,.market-secondary-grid .feature-card:before {
+  content:'';display:block;border-radius:14px;aspect-ratio:1.85;
+  background-image:url('./assets/journal-fields.jpg');
+  background-size:303% auto;background-position:.25% 18%;
+}
+.feature-section .feature-card:nth-child(2):before,.role-grid .role-card:nth-child(2):before,
+.market-secondary-grid .feature-card:first-child:before {background-position:50% 47%}
+.feature-section .feature-card:nth-child(3):before,.market-secondary-grid .feature-card:nth-child(2):before {background-position:99.75% 50%}
+.feature-section .feature-card>*,.role-grid .role-card>* {margin-inline:14px}
+.feature-section .feature-icon,.role-grid .role-icon {position:relative;margin-top:-26px;margin-bottom:14px;background:#f5f4e8;border-radius:50%;width:54px;height:54px;border:4px solid #fffefa}
+.role-grid .role-icon svg {width:26px}
+.feature-card h3,.role-grid .role-card h2,.market-section-header h2 {font-size:clamp(25px,2.2vw,34px)}
+.registration-page {padding-top:40px;background:radial-gradient(ellipse at top,#eee8d3,transparent 72%)}
+.registration-form {background:#fffefa;box-shadow:var(--shadow)}
+.registration-form h2 {font-size:34px}
+.registration-form input,.registration-form textarea {background:#fbf9f2}
+.landing-page .benefits-section {padding:30px;gap:24px}
+.market-dashboard.dashboard-page {padding:26px 4% 12px}
+.market-dashboard .dashboard-welcome {padding:44px 5% 70px;text-align:left;margin:0}
+.market-dashboard .dashboard-welcome h1 {font-size:clamp(36px,4vw,65px);max-width:58%;overflow-wrap:anywhere}
+.market-dashboard .dashboard-welcome p {color:#31442c}
+.market-dashboard .statistics-grid {position:relative;margin:-42px 2% 40px;gap:14px}
+.statistics-grid .statistics-card {display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center;padding:20px;background:#fffefa}
+.statistics-card svg {grid-area:1/2;width:21px;height:21px}
+.statistics-card strong {grid-column:1/-1;font:500 clamp(25px,2.5vw,40px)/1.1 var(--book)}
+.market-secondary-grid .feature-card {display:flex;flex-direction:column;align-items:flex-start;padding:22px;position:relative}
+.market-secondary-grid .feature-card:before {width:100%;aspect-ratio:4;order:-1;margin-bottom:20px}
+.market-secondary-grid .feature-icon {display:none}
+.market-secondary-grid .feature-card p {margin-bottom:18px}
+.market-secondary-grid .feature-card .btn {margin-top:auto}
+details.fm-trend {background:#fffefa;border-color:var(--border);box-shadow:var(--shadow);width:min(92%,1334px);margin:0 auto 60px}
+details.fm-trend>summary {font-size:clamp(24px,2vw,34px)}
+details.fm-trend summary span {font:600 12px system-ui;letter-spacing:0}
+.product-card .product-image {overflow:hidden;background:radial-gradient(#f4eedb,#dee6d1)}
+.produce-art,.art-tile {display:grid;position:absolute;inset:0;place-items:center;overflow:hidden}
+.art-tile {background:center/cover no-repeat}
+.mini-art {position:relative;float:left;width:44px;height:44px;border-radius:9px;margin-right:10px;background:#e5edda}
+.mini-art img {width:100%;height:100%;object-fit:cover}
+.journal-sample {z-index:1}
+.product-grid .product-card {background:#fffefa}
+.product-grid .product-content h3 {font-size:26px}
+.market-dashboard .product-card {padding:10px}
+.market-dashboard .product-card .product-image {border-radius:13px;height:auto;aspect-ratio:1.36}
+.market-dashboard .product-content {padding:15px 8px 8px}
+.journal .product-card .product-image {aspect-ratio:1}
+.journal .journal-products:has(> :only-child) {grid-template-columns:1fr}
+.journal .journal-products .product-card:only-child {display:grid;grid-template-columns:minmax(220px,38%) 1fr;gap:3%;align-items:center}
+.journal .journal-products .product-card:only-child .product-content {padding:20px;align-items:stretch}
+.journal .journal-products .product-card:only-child h3 {font-size:36px}
+.journal .journal-products .product-card:only-child .stock-badge {align-self:flex-start}
+.journal .product-grid .farmer-details {width:100%;overflow-wrap:anywhere}
+.market-modal-backdrop {background:#14281980;backdrop-filter:blur(5px)}
+.market-modal {background:#fffdf6;border:1px solid var(--border);box-shadow:0 25px 90px #10291438}
+.market-modal .cart-item,.market-modal .order-card {background:#fff;border-color:var(--border)}
+.market-modal .cart-total {background:#eaf0de;color:#213f25;padding:16px;border-radius:12px}
+.market-modal .order-item-row {align-items:center}
+.market-modal .order-item-row>span {line-height:1.55;overflow-wrap:anywhere}
+.market-modal .order-item-row>strong {white-space:nowrap}
+.market-modal .quantity-control button {min-width:34px;min-height:34px}
+@media(max-width:950px){
+  .landing-page .hero {background-position:60% center}
+  .landing-page .hero .hero-content {max-width:63%}
+  .hero .hero-description {padding-right:20px}
+  .market-dashboard .statistics-grid {grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:700px){
+  .landing-page .hero {margin-top:12px;padding:30px 20px clamp(158px,43vw,265px);
+    background:linear-gradient(#fff6e5 0%,#fff6e5 55%,transparent 77%),
+      url('./assets/journal-hero.jpg') right bottom/auto 53% no-repeat}
+  .landing-page .hero .hero-content {max-width:none}
+  .landing-page .hero h1 {font-size:clamp(32px,8.9vw,50px);margin:18px 0}
+  .hero .hero-actions {margin-top:20px;gap:8px;flex-direction:row}
+  .hero .hero-actions .btn {width:auto;font-size:13px;padding:12px}
+  .feature-section .feature-grid,.role-grid,.market-secondary-grid {grid-template-columns:1fr}
+  .market-dashboard .dashboard-welcome {padding:28px 16px 60px;background-position:60% center}
+  .market-dashboard .statistics-grid {gap:8px;margin-bottom:26px}
+  .statistics-grid .statistics-card {padding:12px;gap:6px}
+  .statistics-card span {font-size:12px}
+  .statistics-card svg {width:16px}
+  .journal .journal-products .product-card:only-child {display:flex;align-items:stretch;gap:0}
+  .journal .journal-products .product-card:only-child .product-content {padding:14px 8px 8px}
+  .journal .journal-products .product-card:only-child .product-image {max-height:320px}
+  .journal .market-section-header {gap:10px}
+  .navbar .nav-actions {gap:6px}
+  .navbar .btn {padding:9px;font-size:12px}
+  .navbar .brand {gap:6px}
+}
+@media(max-width:410px){
+  .navbar .brand-icon {width:28px;height:32px}
+  .navbar .brand-name {font-size:17px}
+  .navbar .btn {padding:7px;font-size:11px}
+  .navbar .brand-tagline {display:none}
+  .cart-item .mini-art {display:none}
+}
+@media(prefers-reduced-motion:no-preference){
+  .product-image .produce-art {transition:transform .35s ease}
+  .product-card:hover .produce-art {transform:scale(1.035)}
+  .market-modal {animation:arrive .2s ease-out}
+  @keyframes arrive {from{opacity:0;transform:translateY(12px)}}
+}
+
+.navbar .cl-userButtonTrigger::before {
+  content:'Account'; display:block; color:#fffefa; background:#244c30;
+  font:600 13px/1.25 system-ui; padding:13px 16px; border-radius:22px;
+}
+.navbar .cl-userButtonTrigger:hover::before {background:#163922}
+.navbar .cl-userButtonAvatarBox,.cl-avatarImage,.cl-userPreviewAvatarBox {display:none!important}

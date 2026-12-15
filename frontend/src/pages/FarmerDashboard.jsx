@@ -373,11 +373,14 @@ export default function FarmerDashboard({ profile }) {
 
           <h3>Price Intelligence</h3>
 
-          <p>Machine learning price forecasts and market trends.</p>
-
-          <span className="pending-badge">
-            Milestone 7
-          </span>
+          <p>Compare historical Lasalgaon onion prices with monthly forecasts.</p>
+          <button aria-controls="forecast" className="btn btn-primary" onClick={() => {
+            const panel = document.querySelector('details.fm-trend')
+            if (!panel) return
+            panel.open = true
+            panel.querySelector('summary')?.focus({ preventScroll: true })
+            panel.scrollIntoView({ block: 'start' })
+          }}>View Price Forecast</button>
 
         </article>
 

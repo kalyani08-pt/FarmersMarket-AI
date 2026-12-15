@@ -1,3 +1,4 @@
+import ProduceArt from './ProduceArt'
 import { useState, useEffect, useCallback } from 'react'
 import { useAuth } from '@clerk/react'
 
@@ -187,6 +188,7 @@ export default function ShoppingCart({ onClose, onCheckout }) {
 
                   <div>
 
+                    <ProduceArt small name={item.name} url={item.image_url}/>
                     <h3>{item.name}</h3>
                     <p>{item.farm_name}</p>
                     <p>

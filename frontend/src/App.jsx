@@ -145,7 +145,7 @@ export default function App() {
 
       ) : profile?.role === 'farmer' ? (
 
-        <><PriceForecast key={userId} /><FarmerDashboard profile={profile} /></>
+        <><FarmerDashboard profile={profile} /><PriceForecast key={userId} /></>
 
       ) : profile?.role === 'consumer' ? (
 

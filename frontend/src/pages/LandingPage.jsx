@@ -10,7 +10,7 @@ import {
   Tractor,
   ArrowRight,
   Leaf,
-  Users,
+  Store,
   BarChart3
 } from 'lucide-react'
 
@@ -25,7 +25,7 @@ export default function LandingPage() {
 
           <div className="eyebrow">
             <Leaf size={16} />
-            A smarter agricultural marketplace
+            FarmersMarket • Local produce
           </div>
 
           <h1>
@@ -35,10 +35,7 @@ export default function LandingPage() {
           </h1>
 
           <p className="hero-description">
-            Connecting local farmers directly with
-            consumers through transparent pricing,
-            fresh produce and intelligent agricultural
-            insights.
+            Shop by farm, compare prices by the kilo or litre, and order your weekly groceries directly from growers.
           </p>
 
           <div className="hero-actions">
@@ -64,30 +61,6 @@ export default function LandingPage() {
 
         </div>
 
-        <div className="hero-visual">
-
-          <div className="hero-illustration">
-            <Sprout size={120} strokeWidth={1.2} />
-          </div>
-
-          <div className="floating-card">
-            <Tractor size={24} />
-            <div>
-              <strong>Local Farmers</strong>
-              <small>Direct connections</small>
-            </div>
-          </div>
-
-          <div className="floating-card">
-            <ShoppingBasket size={24} />
-            <div>
-              <strong>Fresh Produce</strong>
-              <small>Transparent pricing</small>
-            </div>
-          </div>
-
-        </div>
-
       </section>
 
       <section className="feature-section">
@@ -99,7 +72,7 @@ export default function LandingPage() {
           </span>
 
           <h2>
-            Designed for both sides of the market
+            From field to kitchen
           </h2>
 
         </div>
@@ -146,8 +119,7 @@ export default function LandingPage() {
             <h3>Price Intelligence</h3>
 
             <p>
-              Planned machine learning forecasts
-              and agricultural market insights.
+              Compare historical onion prices with one-month-ahead forecasts.
             </p>
 
           </article>
@@ -159,7 +131,7 @@ export default function LandingPage() {
       <section className="benefits-section">
 
         <div className="benefit">
-          <Users size={24} />
+          <Store size={24} />
           Direct farmer-consumer connections
         </div>
 
@@ -180,7 +152,7 @@ export default function LandingPage() {
         <strong>Farmers Market</strong>
 
         <p>
-          Connecting farms, communities and technology.
+          Fresh produce. Local farms. Transparent prices.
         </p>
 
       </footer>

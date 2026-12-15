@@ -1,0 +1,84 @@
+.journal {
+  --primary:#244829;
+  --muted:#565e50;
+  --border:#e3ddce;
+  color:#243420;
+  width:min(96%,1500px);
+  margin:auto;
+  padding:20px 0 60px;
+}
+body:has(.journal), body:has(.journal) .navbar {background:#fcf8ef}
+.journal-tools {display:flex;gap:10px;align-items:center;justify-content:flex-end;margin-bottom:18px}
+.journal-tools span {margin-right:auto;overflow-wrap:anywhere;color:var(--muted)}
+.journal-tools .btn,.journal .marketplace-filters .btn {padding:12px 18px;min-height:44px}
+.journal-layout {display:grid;grid-template-columns:clamp(205px,18vw,255px) minmax(0,1fr);gap:24px}
+.journal aside {padding:30px 8px}
+.journal h1,.journal h2,.journal .product-card h3 {
+  font-family:Georgia,'Times New Roman',serif;
+  letter-spacing:-.045em;
+  font-weight:normal;
+  line-height:1.04;
+}
+.journal aside h2 {font-size:clamp(30px,2.8vw,43px);margin-bottom:24px}
+.journal aside h2:after {content:'';display:block;background:#94712f;width:44px;height:2px;margin-top:22px}
+.journal aside nav {display:grid;gap:4px}
+.journal aside button {
+  display:flex;align-items:center;gap:12px;padding:14px 10px;
+  color:inherit;background:none;border:none;border-bottom:1px solid var(--border);
+  font-size:15px;text-align:left;
+}
+.journal aside button:hover {background:#eee9da}
+.journal aside button[aria-pressed=true] {background:#e5ebd8;border-radius:10px;font-weight:700}
+.journal-herbs {display:flex;justify-content:center;color:#8d895c;margin:35px auto}
+.journal-herbs svg {width:34%;height:auto;stroke-width:.65;transform:rotate(-24deg)}
+.journal-herbs svg:nth-child(2) {transform:translateY(-20px);color:#ad8749}
+.journal-herbs svg:last-child {transform:rotate(15deg)}
+.journal-hero {
+  padding:clamp(32px,4vw,64px) 5% 86px;
+  background:linear-gradient(90deg,#fff8eacc,transparent 67%),url('./assets/journal-hero.jpg') center / cover;
+  border-radius:24px;
+}
+.journal-hero h1 {font-size:clamp(50px,5vw,84px);color:#292919;margin:0 0 26px}
+.journal-hero em {color:#284722}
+.journal-hero a {text-decoration:none}
+#produce {margin:-46px 2% 0;scroll-margin-top:120px;position:relative}
+.journal .marketplace-filters {
+  display:grid;grid-template-columns:minmax(0,2fr) minmax(145px,1fr) auto;
+  margin:0 0 28px;padding:14px;gap:10px;background:#fffefb;
+  border:1px solid var(--border);border-radius:18px;box-shadow:0 7px 24px #44361812;
+}
+.journal .marketplace-filters select[name=category] {display:none}
+.journal .search-field {grid-column:auto;min-width:0}
+.journal .marketplace-filters :is(input,select) {min-width:0;height:46px;padding:0 12px;font-size:14px;background:#fbfaf5}
+.journal .market-section-header h2 {font-size:34px}
+.journal .product-grid {grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr));gap:18px}
+.journal .product-card {padding:10px;border-radius:19px;box-shadow:0 6px 18px #4436180d}
+.journal .product-image {height:auto;aspect-ratio:1.1;border-radius:13px;overflow:hidden}
+.journal .product-content {padding:14px 6px 6px;gap:10px}
+.journal .product-card h3 {font-size:25px}
+.journal .farmer-details {padding:9px;background:#f7f5ec}
+.journal .product-price {font-size:22px}
+.journal .product-content .full-width {margin-top:auto;min-height:44px}
+.journal-sample {position:absolute;bottom:8px;right:8px;color:white;background:#152312bc;padding:3px 7px;border-radius:8px;font-size:11px}
+details.fm-trend {scroll-margin-top:120px}
+@media(max-width:960px){
+  .journal-layout {display:block}
+  .journal aside {padding:0 0 14px}
+  .journal aside h2,.journal-herbs {display:none}
+  .journal aside nav {display:flex;overflow-x:auto;padding:6px;gap:8px}
+  .journal aside button {white-space:nowrap;border:1px solid var(--border);border-radius:10px;padding:12px}
+  .journal-hero {background-position:60% center}
+}
+@media(max-width:650px){
+  .journal {width:94%;padding-top:10px}
+  .journal-tools {justify-content:space-between;margin-bottom:4px}
+  .journal-tools span {display:none}
+  .journal-tools .btn {font-size:13px;padding:10px}
+  .journal-hero {background-image:linear-gradient(90deg,#fff7e9f5,#fff7e9b0 42%,transparent 78%),url('./assets/journal-hero.jpg');background-position:68% center;padding:36px 5% 62px}
+  .journal-hero h1 {font-size:clamp(34px,9vw,48px)}
+  .journal .marketplace-filters {grid-template-columns:minmax(0,1fr) auto;padding:10px}
+  .journal .search-field {grid-column:1/-1}
+  .journal .market-section-header h2 {font-size:28px}
+  .journal .product-grid {grid-template-columns:repeat(auto-fill,minmax(min(100%,180px),1fr))}
+  #produce {margin:-30px 1% 0}
+}

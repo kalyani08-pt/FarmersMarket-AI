@@ -1,4 +1,5 @@
-import { Sprout, MapPin, Package, ShoppingCart, Edit } from 'lucide-react'
+import ProduceArt from './ProduceArt'
+import { MapPin, Package, ShoppingCart, Edit } from 'lucide-react'
 
 export default function ProductCard({
   product,
@@ -15,20 +16,7 @@ export default function ProductCard({
     <article className="product-card">
 
       <div className="product-image">
-        <Sprout size={65} strokeWidth={1.3} />
-
-        {product.image_url && (
-          <img
-            src={product.image_url}
-            alt={product.name}
-            loading="lazy"
-            referrerPolicy="no-referrer"
-            onError={event => {
-              event.currentTarget.style.display = 'none'
-            }}
-          />
-        )}
-
+        <ProduceArt name={product.name} url={product.image_url}/>
         <span className="product-category">
           {product.category_name}
         </span>
@@ -112,7 +100,7 @@ export default function ProductCard({
               ? 'Unavailable'
               : onAddToCart
                 ? 'Add to Cart'
-                : 'Cart Coming Soon'}
+                : 'Unavailable'}
           </button>
         )}
 

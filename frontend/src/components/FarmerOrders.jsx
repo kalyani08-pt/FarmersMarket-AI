@@ -1,3 +1,4 @@
+import ProduceArt from './ProduceArt'
 import { useState, useEffect, useCallback } from 'react'
 import { useAuth } from '@clerk/react'
 
@@ -144,7 +145,7 @@ export default function FarmerOrders({ onClose, onChanged }) {
                   <div className="order-item-row" key={index}>
 
                     <span>
-                      {item.product_name}
+                      <ProduceArt small name={item.product_name}/> {item.product_name}
                       {' × '}{item.quantity} {item.unit}
                     </span>
 
