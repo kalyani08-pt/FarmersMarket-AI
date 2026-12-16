@@ -143,3 +143,75 @@ details.fm-trend summary span {font:600 12px system-ui;letter-spacing:0}
 }
 .navbar .cl-userButtonTrigger:hover::before {background:#163922}
 .navbar .cl-userButtonAvatarBox,.cl-avatarImage,.cl-userPreviewAvatarBox {display:none!important}
+
+/* Responsive account controls, produce cards and price reports */
+.navbar .cl-userButtonTrigger::before {min-height:44px;box-sizing:border-box}
+:where(button,a,input,select,textarea,summary):focus-visible {
+  outline:3px solid #94611d;
+  outline-offset:3px;
+}
+.product-content h3,.product-content p,.cart-item h3,.cart-item p,
+.statistics-card strong,.order-card h3 {overflow-wrap:anywhere}
+.market-modal {max-height:calc(100dvh - 40px);overscroll-behavior:contain}
+.market-modal .icon-button,.market-modal .quantity-control button {
+  min-width:44px;min-height:44px;align-items:center;justify-content:center;
+}
+.market-modal .quantity-control button {border-radius:12px}
+.market-modal .quantity-control {gap:8px}
+.market-modal .cart-total {flex-wrap:wrap}
+.market-modal .cart-total strong {margin-left:auto}
+.fm-trend label input[type=range] {margin:0;width:100%}
+.fm-trend input[type=range] {min-height:44px}
+.fm-trend summary {min-height:44px;line-height:1.35}
+.fm-trend .fm-controls select,.fm-trend select {min-height:44px;max-width:100%}
+details.fm-trend:has(+ details.fm-trend) {margin-bottom:20px}
+@media(max-width:960px){
+  .journal aside nav {scroll-snap-type:x proximity;scroll-padding-inline:6px}
+  .journal aside button {scroll-snap-align:start;min-height:44px;flex-shrink:0}
+  .journal .marketplace-filters :is(input,select),.market-modal :is(input,select,textarea),
+  .registration-form :is(input,textarea,select),.fm-trend select {font-size:16px}
+}
+@media(max-width:700px){
+  .navbar .nav-actions .btn,.hero .hero-actions .btn {min-height:44px}
+  .hero .hero-actions,.journal-tools,.market-section-header {flex-wrap:wrap}
+  .journal .journal-tools .btn {flex:1 1 auto;gap:6px}
+  .journal .journal-hero {background-image:linear-gradient(90deg,#fff8ebfa,#fff8ebcf 48%,#fff8eb12 93%),url('./assets/journal-hero.jpg')}
+  .market-dashboard .dashboard-welcome h1 {max-width:85%}
+  .market-modal-backdrop {padding:10px}
+  .market-modal-backdrop .market-modal {max-height:calc(100dvh - 20px);padding:18px 14px;border-radius:18px}
+  .market-modal .cart-item {grid-template-columns:minmax(0,1fr) auto;gap:12px;padding:12px}
+  .cart-item>div:first-child {grid-column:1;grid-row:1}
+  .cart-item>.remove-item {grid-column:2;grid-row:1;justify-self:end}
+  .cart-item>.quantity-control {grid-column:1;grid-row:2}
+  .cart-item>strong {grid-column:2;grid-row:2;text-align:right}
+  .market-modal .cart-item>strong {overflow-wrap:anywhere;max-width:24vw}
+  .market-modal .cart-item .mini-art {display:block}
+}
+@media(max-width:520px){
+  details.fm-trend {width:94%;padding:14px 12px;border-radius:18px}
+  details.fm-trend>summary {font-size:23px}
+  .fm-trend table {min-width:0;font-size:clamp(12px,3.25vw,14px)}
+  .fm-trend :is(th,td) {padding:10px 3px}
+  .fm-trend th:first-child {width:31%;overflow-wrap:anywhere}
+  .fm-trend .fm-values {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .fm-values div {padding:10px}
+  .fm-values div:last-child {grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:4px}
+  .fm-values div:last-child strong {margin:0}
+  .fm-trend>div:has(>select[aria-label="Crop"]) select {flex:1 1 auto}
+  .journal .marketplace-filters .btn {padding-inline:12px}
+}
+@media(max-width:390px){
+  .navbar {padding:10px 3%}
+  .navbar .role-badge {display:flex;align-items:center;text-align:center;max-width:66px;padding:5px;line-height:1.25}
+  .navbar .cl-userButtonTrigger::before {font-size:12px;padding:14px 10px}
+  .navbar .nav-actions .btn {padding-inline:7px;font-size:12px}
+  .navbar .brand-icon {width:24px}
+  .market-dashboard .statistics-card {grid-template-columns:minmax(0,1fr) auto}
+  .statistics-card strong {font-size:22px}
+}
+@media(max-width:355px){
+  .navbar .brand-name {font-size:16px}
+  .navbar .nav-actions {gap:4px}
+  .journal .journal-tools .btn {padding-inline:7px}
+  .market-modal .cart-item {gap:6px;padding:9px}
+}
