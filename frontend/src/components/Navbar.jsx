@@ -1,7 +1,6 @@
 import {
   useAuth,
   SignInButton,
-  SignUpButton,
   UserButton
 } from '@clerk/react'
 
@@ -42,11 +41,7 @@ export default function Navbar({ profile }) {
               </button>
             </SignInButton>
 
-            <SignUpButton mode="modal">
-              <button className="btn btn-primary">
-                Get Started
-              </button>
-            </SignUpButton>
+            <a href="#access" className="btn btn-primary">Access</a>
           </>
         )}
 

@@ -29,6 +29,7 @@ export default function App() {
   } = useAuth()
 
   const [account, setAccount] = useState(null)
+  const [restricted, setRestricted] = useState(null)
   const [error, setError] = useState('')
 
   const loadProfile = useCallback(async () => {
@@ -49,6 +50,7 @@ export default function App() {
         )
       }
 
+      setRestricted(null)
       setAccount({
         userId: requestedUser,
         registered: response.registered,
@@ -57,7 +59,12 @@ export default function App() {
 
     } catch (error) {
 
-      setError(getErrorMessage(error))
+      if (error.response?.data?.code === 'approval_required') {
+        setAccount(null)
+        setRestricted(requestedUser)
+      } else {
+        setError(getErrorMessage(error))
+      }
 
     }
 
@@ -70,6 +77,7 @@ export default function App() {
     if (!isSignedIn) {
 
       setAccount(null)
+      setRestricted(null)
       setError('')
 
       return
@@ -88,8 +96,7 @@ export default function App() {
     isSignedIn ? currentAccount?.profile : null
 
   const loading =
-    !isLoaded ||
-    (isSignedIn && !currentAccount && !error)
+    isLoaded && isSignedIn && !currentAccount && !error
 
   return (
 
@@ -97,7 +104,9 @@ export default function App() {
 
       <Navbar profile={profile} />
 
-      {loading ? (
+      {!isLoaded ? <LandingPage /> : isSignedIn && restricted === userId ? (
+        <LandingPage restricted onRetry={loadProfile} />
+      ) : loading ? (
 
         <div className="loading-page">
 

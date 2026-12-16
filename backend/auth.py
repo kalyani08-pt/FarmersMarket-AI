@@ -102,6 +102,13 @@ def require_auth(func):
                     "error": "Invalid user identity."
                 }), 401
 
+            # Only trust the verified subject. Missing configuration denies access.
+            approved = {item.strip() for item in
+                        os.getenv("FM_APPROVED_CLERK_IDS", "").split(",") if item.strip()}
+            if clerk_id not in approved:
+                return jsonify(success=False, code="approval_required",
+                               error="This account needs owner approval."), 403
+
             g.clerk_id = clerk_id
 
         except Exception as exc:

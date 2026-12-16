@@ -60,8 +60,8 @@ export async function getCategories() {
   return (await api.get('/categories')).data
 }
 
-export async function getProducts(params = {}) {
-  return (await api.get('/products', { params })).data
+export async function getProducts(getToken, params = {}) {
+  return authenticatedRequest(getToken, { method: 'GET', url: '/products', params })
 }
 
 export function getFarmerProducts(getToken) {

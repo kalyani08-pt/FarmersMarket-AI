@@ -8,7 +8,16 @@ Shop from several farms in one checkout. Each farmer manages their own orders an
 
 *The video follows a sample milk order from cart to fulfilment, then compares 7-day and 30-day price forecasts. The demo uses fictional accounts and a saved market report.*
 
-> To try the live app, use a test account and fictional delivery details. Each account has one fixed role. Checkout records orders without collecting payment. Render may take a minute to wake up.
+> Browse the sample market, inventory and Pune forecasts without signing in. Real listings, profiles and orders require owner approval. Checkout is a demo and does not collect payment.
+
+## Access management
+
+1. In the correct Clerk instance, set sign-up mode to **Invite-only**. Keep your existing farmer and consumer accounts. Disable any unintended enterprise sign-up routes.
+2. In Clerk Users, verify each account and copy its **user ID**. Set the backend environment variable `FM_APPROVED_CLERK_IDS` to a comma-separated list containing both existing IDs before deployment. Keep these values out of source control. Empty or missing configuration denies all private access.
+3. After a private request, invite the verified email via Clerk. Once accepted, add that account's ID to the backend list, retaining prior IDs. Restart the service and have the visitor check approval. An invitation alone does not authorize database access. Approved accounts select a permanent role at first registration.
+4. To revoke access remove the ID, restart all instances and revoke the Clerk session. Check that a fresh private request is denied. Existing database records are preserved.
+
+The preview uses fictional listings and no customer records. The public Pune report, category names and service health remain public. Member APIs check the verified session subject against the server list before loading private data or processing changes. Existing role and ownership checks still apply.
 
 ## Explore the application
 
@@ -137,6 +146,7 @@ Set these values locally. Keep both environment files and database credentials o
 
 | File | Variable | Value |
 | --- | --- | --- |
+| `backend/.env` | `FM_APPROVED_CLERK_IDS` | Approved Clerk user IDs, separated by commas |
 | `backend/.env` | `DATABASE_URL` | PostgreSQL connection string for the development database |
 | `backend/.env` | `CLERK_SECRET_KEY` | Server key for the same Clerk instance |
 | `backend/.env` | `CLERK_JWT_KEY` | PEM public key including both boundary lines |
@@ -166,9 +176,9 @@ python tests/marketplace.py
 npm run build --prefix frontend
 ```
 
-The local order suite uses SQLite and simulated authentication. [Marketplace CI](.github/workflows/market-v2.yml) runs seven [order tests](tests/marketplace.py) and five [account and checkout tests](tests/auth_flow.py) against temporary PostgreSQL 16 tables, then builds the frontend. The latter tests use real Clerk SDK verification with temporary signing keys and mock the remote profile lookup.
+The local order suite uses SQLite and simulated authentication. [Marketplace CI](.github/workflows/market-v2.yml) runs seven [order tests](tests/marketplace.py) and six [account and checkout tests](tests/auth_flow.py) against temporary PostgreSQL 16 tables, then builds the frontend. The latter tests use real Clerk SDK verification with temporary signing keys and mock the remote profile lookup.
 
-[Dockerfile.v2](Dockerfile.v2) builds React with the public publishable key as a build argument. Gunicorn runs [serve_v2.py](backend/serve_v2.py) on the configured port, defaulting to 8080. Configure the four backend variables at runtime, authorize the deployed HTTPS origin and verify [API health](https://farmersmarket-ai.onrender.com/api/health).
+[Dockerfile.v2](Dockerfile.v2) builds React with the public publishable key as a build argument. Gunicorn runs [serve_v2.py](backend/serve_v2.py) on the configured port, defaulting to 8080. Configure the five backend variables at runtime, authorize the deployed HTTPS origin and verify [API health](https://farmersmarket-ai.onrender.com/api/health).
 
 ## Limits and next steps
 

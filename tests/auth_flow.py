@@ -21,7 +21,7 @@ sys.path.insert(0, str(root / "backend"))
 origin = "https://market.example.invalid"
 key = rsa.generate_private_key(public_exponent=65537, key_size=2048)
 public = key.public_key().public_bytes(Encoding.PEM, PublicFormat.SubjectPublicKeyInfo)
-os.environ.update(CLERK_SECRET_KEY="sk_test_offline", CLERK_JWT_KEY=public.decode(),
+os.environ.update(FM_APPROVED_CLERK_IDS="buyer, north,south", CLERK_SECRET_KEY="sk_test_offline", CLERK_JWT_KEY=public.decode(),
                   CLERK_AUTHORIZED_PARTIES=origin, PYTHON_DOTENV_DISABLED="1")
 
 
@@ -87,6 +87,22 @@ class Flow(unittest.TestCase):
         with patch.dict(os.environ,CLERK_JWT_KEY=""):
             self.call("GET","me",503,"buyer")
 
+    def test_approval(self):
+        self.call("GET", "products", 401)
+        for verb, path in [("GET", "me"), ("GET", "products"), ("POST", "register"),
+                           ("POST", "checkout"), ("GET", "consumer/orders"),
+                           ("POST", "farmer/products"), ("GET", "farmer/orders"),
+                           ("POST", "cart"), ("PATCH", "farmer/orders/1/status")]:
+            res = self.call(verb, path, 403, "visitor", json={"clerk_id":"buyer"})
+            self.assertEqual(res["code"], "approval_required")
+        self.register("buyer")
+        session = token("buyer")
+        for ids in ("", "buyer2", "north, south"):
+            with patch.dict(os.environ, FM_APPROVED_CLERK_IDS=ids):
+                self.call("GET", "me", 403, bearer=session)
+                self.call("POST", "checkout", 403, bearer=session)
+        self.call("GET", "me", 200, bearer=session)
+
     def test_registration(self):
         self.register("buyer",code=400,verified=False)
         self.assertFalse(self.call("GET","me",200,"buyer")["registered"])
@@ -109,9 +125,9 @@ class Flow(unittest.TestCase):
         self.call("PUT","farmer/products/1",404,"south",json=self.item)
         path = "farmer/products/1/status"
         self.call("PATCH",path,404,"south",json={"is_active":False})
-        self.assertEqual(len(self.call("GET","products?search=milk",200)["data"]),1)
+        self.assertEqual(len(self.call("GET","products?search=milk",200,"buyer")["data"]),1)
         self.call("PATCH",path,200,"north",json={"is_active":False})
-        self.assertEqual(self.call("GET","products",200)["data"],[])
+        self.assertEqual(self.call("GET","products",200,"buyer")["data"],[])
 
     def test_checkout(self):
         self.register("north","farmer")
