@@ -2,6 +2,7 @@ import {useState, useEffect} from 'react'
 import {useAuth} from '@clerk/react'
 import {authenticatedRequest} from '../services/api'
 import './forecast.css'
+import PuneOutlook from './PuneOutlook'
 
 const rupees = new Intl.NumberFormat('en-IN',{style:'currency',currency:'INR'})
 const month = s => new Date(s+'-01T00:00:00Z').toLocaleDateString('en-IN',
@@ -43,7 +44,7 @@ export default function PriceForecast() {
   const i=Math.min(choice ?? rows.length-1,rows.length-1)
   const p=rows[i]
   const change=e=>choose(Number(e.target.value))
-  return <details className="fm-trend" open>
+  return <><PuneOutlook/><details className="fm-trend" open>
     <summary>Lasalgaon onion prices <span>Historical comparison · 2018–2020</span></summary>
     {report===false ? <button type="button" onClick={()=>{setReport(null);retry(n=>n+1)}}>Report unavailable · Retry</button>
       : !p ? <p role="status">Loading prices…</p> : <>
@@ -72,5 +73,5 @@ export default function PriceForecast() {
         <p>Lower MAE and RMSE are better. Higher R² is better. Last month repeats the previous observed price.</p>
       </details>
     </>}
-  </details>
+  </details></>
 }
