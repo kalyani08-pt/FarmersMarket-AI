@@ -11,7 +11,10 @@ permissions:
 concurrency: pune-report
 jobs:
   refresh:
-    runs-on: ubuntu-latest
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: bash
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
