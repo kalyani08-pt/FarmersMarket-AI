@@ -77,6 +77,10 @@ class Flow(unittest.TestCase):
 
     def test_sessions(self):
         self.call("GET","me",401)
+        other = rsa.generate_private_key(public_exponent=65537,key_size=2048)
+        other_public = other.public_key().public_bytes(Encoding.PEM,PublicFormat.SubjectPublicKeyInfo)
+        with patch.dict(os.environ,CLERK_JWT_KEY=other_public.decode()):
+            self.call("GET","me",401,"buyer")
         self.call("GET","me",401,bearer=token("buyer",azp="https://other.invalid"))
         self.call("GET","me",401,bearer=token("buyer",exp=int(time.time())-300))
         self.call("GET","me",200,"buyer")
