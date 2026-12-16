@@ -85,6 +85,71 @@ def refresh(data,key):
     return pd.concat([data,new]).drop_duplicates(["day","crop"])
 
 
+def published_prices(html, crop, today):
+    """Parse only the Pune Local variety table, never nearby market listings."""
+    from bs4 import BeautifulSoup
+    soup = BeautifulSoup(html, "html.parser")
+    if not soup.title or not soup.title.get_text(strip=True).startswith(f"{crop} Mandi Bhav in Pune |"):
+        raise ValueError("Unexpected market")
+    table = soup.find("table")
+    rows = [] if table is None else table.select("tr")
+    def cells(tr):
+        return [c.get_text(" ", strip=True) for c in tr.select("th,td")]
+    if not rows or cells(rows[0]) != ["Variety","Modal Price","Min Price","Max Price","Update Date"]:
+        raise ValueError("Unexpected price columns")
+    result = {}
+    for tr in rows[1:]:
+        row = cells(tr)
+        if not row or row[0] != crop+" Local":
+            continue
+        date = pd.to_datetime(row[4], format="%d %b, %Y")
+        if not today-pd.Timedelta(days=30) <= date <= today:
+            continue
+        if not all(v.startswith("₹") for v in row[1:4]):
+            raise ValueError("Unexpected currency")
+        price, low, high = [float(v[1:].replace(",","")) for v in row[1:4]]
+        if not (np.isfinite(high) and 0 < low <= price <= high):
+            raise ValueError("Invalid price range")
+        if result.setdefault(date,price) != price:
+            raise ValueError("Conflicting reports")
+    if not result:
+        raise ValueError("No recent Pune data")
+    return result
+
+
+def daily(data, key, today):
+    original = data
+    if key:
+        try:
+            data = refresh(data,key)
+        except (RuntimeError,ValueError,KeyError,TypeError):
+            print("::warning::OGD unavailable. Checking Market Bhav.")
+    for crop in crops:
+        last = data.loc[data.crop==crop,"day"].max()
+        if last >= today:
+            continue
+        url = f"https://www.marketbhav.com/mandi-bhav/{crop.lower()}/maharashtra/pune"
+        try:
+            with urlopen(url,timeout=20) as response:
+                rows = published_prices(response.read().decode("utf-8"),crop,today)
+            print(crop,"Market Bhav",max(rows).date(),rows[max(rows)])
+            history = data[data.crop==crop].set_index("day").price
+            overlap = [d for d in sorted(rows) if d in history.index][-3:]
+            if overlap and not any(abs(history[d]-rows[d]) < 0.01 for d in overlap):
+                raise ValueError("Price scale mismatch")
+            new = [(d,crop,p) for d,p in rows.items() if d>last]
+            if new:
+                data = pd.concat([data,pd.DataFrame(new,columns=["day","crop","price"])])
+        except (OSError,ValueError,IndexError) as exc:
+            print(f"::warning::{crop} fallback failed ({type(exc).__name__})")
+    ages = [(today-data.loc[data.crop==c,"day"].max()).days for c in crops]
+    if max(ages)>3:
+        print("::warning::Some market observations are stale",ages)
+        if len(data)==len(original):
+            raise RuntimeError("No newer data and stale market report")
+    return data
+
+
 def forecast(s,h):
     daily = s.asfreq("D")
     angle = daily.index.dayofyear*2*np.pi/365.25
@@ -129,11 +194,9 @@ def forecast(s,h):
 
 if __name__=="__main__":
     data = pd.read_csv(csv,parse_dates=["day"]) if csv.exists() else archive()
-    if os.getenv("OGD_API_KEY"):
-        data = refresh(data,os.environ["OGD_API_KEY"])
+    if os.getenv("PUNE_REFRESH")=="1" or os.getenv("OGD_API_KEY"):
         today = pd.Timestamp.now("Asia/Kolkata").tz_localize(None).normalize()
-        if any((today-data[data.crop==c].day.max()).days>3 for c in crops):
-            print("::warning::Some crop dates are stale. Check publication dates.")
+        data = daily(data,os.getenv("OGD_API_KEY"),today)
     data = data.sort_values(["day","crop"])
     if data.duplicated(["day","crop"]).any() or not (data.price>0).all():
         raise ValueError("Invalid series")
