@@ -46,17 +46,17 @@ def refresh(data,key):
         while True:
             query = urlencode({"api-key":key,"format":"json","limit":500,
                                "filters[state]":"Maharashtra","filters[commodity]":crop,"offset":offset})
-            for attempt in range(3):
+            for attempt in range(2):
                 try:
                     req = Request(url+query, headers={"Accept":"application/json","User-Agent":"FarmersMarketAI/1.0"})
-                    with urlopen(req,timeout=35) as r:
+                    with urlopen(req,timeout=12) as r:
                         page = json.load(r)
                     break
                 except Exception as exc:
                     reason = getattr(exc, "reason", None)
                     print("OGD connection",type(exc).__name__, type(reason).__name__,
                           getattr(reason,"errno",None), getattr(reason,"verify_code",None),getattr(exc,"code",None))
-                    if attempt==2 or getattr(exc,"code",None) in (401,403):
+                    if attempt==1 or getattr(exc,"code",None) in (401,403):
                         raise RuntimeError(f"OGD request failed for {crop}") from None
                     time.sleep(3*(attempt+1))
             if "records" not in page:
@@ -83,6 +83,42 @@ def refresh(data,key):
         raise ValueError("No matching prices")
     new = pd.DataFrame(fresh,columns=["day","crop","price"]).groupby(["day","crop"],as_index=False).median()
     return pd.concat([data,new]).drop_duplicates(["day","crop"])
+
+
+def recent(data):
+    """Read published Pune reports, validating market, date, variety and units."""
+    import re
+    from bs4 import BeautifulSoup
+    rows = []
+    today = pd.Timestamp.now("Asia/Kolkata").tz_localize(None).normalize()
+    for crop in crops:
+        url = f"https://todaymarketrates.com/mandi/{crop.lower()}/pune-maharashtra/"
+        with urlopen(url,timeout=20) as r:
+            page = BeautifulSoup(r.read().decode("utf8"),"html.parser")
+        title = page.title.get_text(strip=True)
+        match = re.search(r"\((\d{1,2} [A-Za-z]{3} \d{4})\)",title)
+        if not (match and title.startswith(crop) and "Pune Mandi" in title and "per kg" in title):
+            raise ValueError("Market or unit mismatch")
+        end = pd.to_datetime(match[1],format="%d %b %Y")
+        tables = page.select("table")
+        if not tables[0].get_text(" ",strip=True).startswith("Variety Grade Min Max Modal Local Local"):
+            raise ValueError("Check variety")
+        if not tables[1].get_text(" ",strip=True).startswith("Date Modal Min Max"):
+            raise ValueError("Check columns")
+        for tr in tables[1].select("tr"):
+            cells = [c.get_text(strip=True) for c in tr.select("td,th")]
+            if not cells or cells[0]=="Date":
+                continue
+            day = pd.to_datetime(f"{cells[0]} {end.year}",format="%d %b %Y")
+            if day>end:
+                day -= pd.DateOffset(years=1)
+            modal,low,high = [round(float(v.replace(",","").removeprefix("₹"))*100,2) for v in cells[1:]]
+            if end-pd.Timedelta(days=30)<=day<=end<=today and 0<low<=modal<=high and np.isfinite(high):
+                rows.append((day,crop,modal))
+    if len({r[1] for r in rows})!=3:
+        raise ValueError("Incomplete recent reports")
+    print("Matched public reports",len(rows))
+    return pd.concat([data,pd.DataFrame(rows,columns=["day","crop","price"])]).drop_duplicates(["day","crop"])
 
 
 def forecast(s,h):
@@ -130,9 +166,13 @@ def forecast(s,h):
 if __name__=="__main__":
     data = pd.read_csv(csv,parse_dates=["day"]) if csv.exists() else archive()
     if os.getenv("OGD_API_KEY"):
-        data = refresh(data,os.environ["OGD_API_KEY"])
-    else:
-        print("Offline archive only. No OGD_API_KEY configured.")
+        try:
+            data = refresh(data,os.environ["OGD_API_KEY"])
+        except (RuntimeError, ValueError, KeyError) as exc:
+            print("::warning::OGD unavailable. Using published Pune reports",type(exc).__name__)
+            data = recent(data)
+    elif os.getenv("GITHUB_ACTIONS"):
+        data = recent(data)
     data = data.sort_values(["day","crop"])
     if data.duplicated(["day","crop"]).any() or not (data.price>0).all():
         raise ValueError("Invalid series")
