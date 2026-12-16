@@ -11,7 +11,7 @@ permissions:
 concurrency: pune-report
 jobs:
   refresh:
-    runs-on: windows-latest
+    runs-on: ubuntu-latest
     defaults:
       run:
         shell: bash
@@ -21,7 +21,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
-      - run: pip install duckdb pandas==2.2.3 scikit-learn==1.8.0 numpy==2.2.6
+      - run: pip install beautifulsoup4 duckdb pandas==2.2.3 scikit-learn==1.8.0 numpy==2.2.6
       - run: |
           if [ "$GITHUB_EVENT_NAME" = schedule ] && [ -z "$OGD_API_KEY" ]; then
             echo "::warning::Add OGD_API_KEY in Actions secrets to enable refresh"
@@ -35,4 +35,4 @@ jobs:
           git commit -m "Refresh Pune market observations and report"
           git push
         env:
-          OGD_API_KEY: ${{ secrets.OGD_API_KEY }}
+          OGD_API_KEY: ${{ github.event_name != 'push' && secrets.OGD_API_KEY || '' }}
