@@ -130,8 +130,16 @@ def daily(data, key, today):
             continue
         url = f"https://www.marketbhav.com/mandi-bhav/{crop.lower()}/maharashtra/pune"
         try:
-            with urlopen(url,timeout=20) as response:
-                rows = published_prices(response.read().decode("utf-8"),crop,today)
+            for attempt in range(3):
+                try:
+                    with urlopen(url,timeout=12) as response:
+                        rows = published_prices(response.read().decode("utf-8"),crop,today)
+                    break
+                except OSError as exc:
+                    print("Market Bhav",crop,type(getattr(exc,"reason",exc)).__name__)
+                    if attempt==2 or getattr(exc,"code",None) in (401,403,429):
+                        raise
+                    time.sleep(2**attempt)
             print(crop,"Market Bhav",max(rows).date(),rows[max(rows)])
             history = data[data.crop==crop].set_index("day").price
             overlap = [d for d in sorted(rows) if d in history.index][-3:]
