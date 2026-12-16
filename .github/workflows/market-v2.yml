@@ -21,8 +21,12 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
-      - run: python -m pip install Flask "psycopg[binary]"
+      - run: python -m pip install Flask "psycopg[binary]" python-dotenv clerk-backend-api "PyJWT[crypto]" httpx
       - run: python tests/marketplace.py
+        env:
+          FM_TEST_POSTGRES: '1'
+          PGPASSWORD: runner_only
+      - run: python tests/auth_flow.py
         env:
           FM_TEST_POSTGRES: '1'
           PGPASSWORD: runner_only
