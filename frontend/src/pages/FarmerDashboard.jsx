@@ -373,7 +373,7 @@ export default function FarmerDashboard({ profile }) {
 
           <h3>Price Intelligence</h3>
 
-          <p>Compare historical Lasalgaon onion prices with monthly forecasts.</p>
+          <p>Explore Pune crop projections and compare historical Lasalgaon onion prices.</p>
           <button aria-controls="forecast" className="btn btn-primary" onClick={() => {
             const panel = document.querySelector('details.fm-trend')
             if (!panel) return
