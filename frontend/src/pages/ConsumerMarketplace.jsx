@@ -68,7 +68,7 @@ export default function ConsumerMarketplace({ profile }) {
 
     try {
 
-      const response = await getProducts(params)
+      const response = await getProducts(getToken, params)
 
       if (currentRequest === requestId.current) {
         setProducts(response.data || [])

@@ -3,7 +3,7 @@ from decimal import Decimal, InvalidOperation
 from flask import Blueprint, request, jsonify, g
 
 from database import get_db_connection
-from auth import require_role
+from auth import require_auth, require_role
 
 
 products_bp = Blueprint("products", __name__)
@@ -138,6 +138,7 @@ def get_farmer_id(conn):
 # ==========================================
 
 @products_bp.get("/api/products")
+@require_auth
 def marketplace_products():
 
     search = request.args.get(

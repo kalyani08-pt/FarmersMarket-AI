@@ -11,6 +11,8 @@ sys.path.insert(0,str(root/"backend"))
 pg = os.getenv("FM_TEST_POSTGRES") == "1"
 os.environ.update(CLERK_SECRET_KEY="fixture",CLERK_JWT_KEY="fixture",CLERK_AUTHORIZED_PARTIES="http://localhost:5173")
 
+os.environ["FM_APPROVED_CLERK_IDS"] = "buyer,other,north,south"
+
 class Offline:
     def __init__(self, schema):
         self.db = sqlite3.connect(":memory:",isolation_level=None)

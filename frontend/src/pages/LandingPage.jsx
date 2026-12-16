@@ -1,5 +1,4 @@
 import {
-  SignUpButton,
   SignInButton
 } from '@clerk/react'
 
@@ -14,7 +13,9 @@ import {
   BarChart3
 } from 'lucide-react'
 
-export default function LandingPage() {
+import Showcase from '../components/Showcase'
+
+export default function LandingPage({restricted = false, onRetry}) {
 
   return (
     <main className="landing-page">
@@ -35,33 +36,26 @@ export default function LandingPage() {
           </h1>
 
           <p className="hero-description">
-            Shop by farm, compare prices by the kilo or litre, and order your weekly groceries directly from growers.
+            Browse a sample market and explore Pune wholesale forecasts. Only approved members can trade.
           </p>
 
           <div className="hero-actions">
 
-            <SignUpButton mode="modal">
-
-              <button className="btn btn-primary btn-large">
-                Join Marketplace
-                <ArrowRight size={19} />
-              </button>
-
-            </SignUpButton>
-
-            <SignInButton mode="modal">
-
-              <button className="btn btn-outline btn-large">
-                Sign In
-              </button>
-
-            </SignInButton>
+            <a href="#showcase" className="btn btn-primary btn-large">
+              Explore demo <ArrowRight size={19} />
+            </a>
+            {restricted ? <button className="btn btn-outline" onClick={onRetry}>Check approval</button> :
+              <SignInButton mode="modal">
+                <button className="btn btn-outline btn-large">Member sign in</button>
+              </SignInButton>}
 
           </div>
 
         </div>
 
       </section>
+
+      <Showcase restricted={restricted} />
 
       <section className="feature-section">
 
@@ -119,7 +113,7 @@ export default function LandingPage() {
             <h3>Price Intelligence</h3>
 
             <p>
-              Compare historical onion prices with one-month-ahead forecasts.
+              Compare 7-day and 30-day estimates with past wholesale prices.
             </p>
 
           </article>
