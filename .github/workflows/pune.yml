@@ -1,27 +1,50 @@
-name: Pune public report check
+name: Pune market report
 on:
   push:
     branches: [fix/pune-daily-feed]
-    paths: ['.github/workflows/pune.yml']
-permissions: {}
+    paths: ['.github/workflows/pune.yml','ml/pune.py']
+  workflow_dispatch:
+  schedule:
+    - cron: '20 16 * * *'
+permissions:
+  contents: write
+concurrency: pune-report
 jobs:
-  check:
+  refresh:
     runs-on: ubuntu-latest
-    timeout-minutes: 3
+    defaults:
+      run:
+        shell: bash
+    timeout-minutes: 15
     steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install beautifulsoup4 duckdb pandas==2.2.3 scikit-learn==1.8.0 numpy==2.2.6
       - run: |
-          pip install -q beautifulsoup4
-          python - <<'PY'
-          from urllib.request import urlopen
-          from bs4 import BeautifulSoup
-          for crop in ['onion','tomato','potato']:
-              try:
-                  with urlopen(f'https://www.marketbhav.com/mandi-bhav/{crop}/maharashtra/pune',timeout=15) as r:
-                      s=BeautifulSoup(r.read(),'html.parser')
-                  print("Government endpoint HTTP",s.title.get_text()[:70])
-                  for table in s.select("table")[:2]:
-                      for tr in table.select("tr")[:3]:
-                          print("Pune rows",[t.get_text(" ",strip=True) for t in tr.select("td,th")][:7])
-              except Exception as e:
-                  print("Error:",type(e).__name__,str(e)[:70])
+          if [ "$GITHUB_EVENT_NAME" = push ]; then
+            python - <<'PY'
+          import pandas as pd
+          data = pd.read_csv("ml/pune.csv")
+          data[data.day < "2026-12-14"].to_csv("ml/pune.csv",index=False)
           PY
+          fi
+          python ml/pune.py
+          if [ "$GITHUB_EVENT_NAME" = push ]; then
+            python - <<'PY'
+          import pandas as pd
+          data = pd.read_csv("ml/pune.csv")
+          assert all(data.groupby("crop").day.max() >= "2026-12-14")
+          PY
+            exit 0
+          fi
+          git add -f ml/pune.csv frontend/src/components/pune.json
+          git diff --cached --quiet && exit 0
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m "Refresh Pune market observations and report"
+          git push
+        env:
+          PUNE_REFRESH: '1'
+          OGD_API_KEY: ${{ github.event_name != 'push' && secrets.OGD_API_KEY || '' }}
