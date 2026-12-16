@@ -1,5 +1,6 @@
 """Pune Local variety, modal INR per quintal. Run from repository root."""
-import json, os, hashlib
+import json, os, hashlib, time
+from urllib.request import Request
 from pathlib import Path
 from urllib.request import urlopen
 from urllib.parse import urlencode
@@ -45,16 +46,26 @@ def refresh(data,key):
         while True:
             query = urlencode({"api-key":key,"format":"json","limit":500,
                                "filters[state]":"Maharashtra","filters[commodity]":crop,"offset":offset})
-            try:
-                with urlopen(url+query,timeout=45) as r:
-                    page = json.load(r)
-            except Exception as exc:
-                raise RuntimeError(f"OGD request failed for {crop}: {type(exc).__name__}, HTTP {getattr(exc, 'code', 'unknown')}") from None
+            for attempt in range(3):
+                try:
+                    req = Request(url+query, headers={"Accept":"application/json","User-Agent":"FarmersMarketAI/1.0"})
+                    with urlopen(req,timeout=35) as r:
+                        page = json.load(r)
+                    break
+                except Exception as exc:
+                    reason = getattr(exc, "reason", None)
+                    print("OGD connection",type(exc).__name__, type(reason).__name__,
+                          getattr(reason,"errno",None), getattr(reason,"verify_code",None),getattr(exc,"code",None))
+                    if attempt==2 or getattr(exc,"code",None) in (401,403):
+                        raise RuntimeError(f"OGD request failed for {crop}") from None
+                    time.sleep(3*(attempt+1))
             if "records" not in page:
                 raise RuntimeError(f"No records field returned for {crop}")
             print(crop, "page size", len(page["records"]), "offset", offset)
             for row in page["records"]:
                 d = {k.lower():str(v).strip() for k,v in row.items()}
+                if d.get("district")=="Pune" and d.get("market","").startswith("Pune"):
+                    print("Pune rows",crop,d["market"],d["variety"],d["arrival_date"])
                 if (d["state"]!="Maharashtra" or d["district"]!="Pune" or d["commodity"]!=crop
                         or d["market"] not in ("Pune","Pune APMC") or d["variety"]!="Local"):
                     continue
