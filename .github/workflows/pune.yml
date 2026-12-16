@@ -1,38 +1,13 @@
-name: Pune market report
+name: Pune connectivity
 on:
   push:
-    branches: [feature/pune-price-outlook]
-    paths: ['.github/workflows/pune.yml','ml/pune.py']
-  workflow_dispatch:
-  schedule:
-    - cron: '20 16 * * *'
-permissions:
-  contents: write
-concurrency: pune-report
+    branches: [fix/pune-daily-feed]
+    paths: ['.github/workflows/pune.yml']
+permissions: {}
 jobs:
-  refresh:
-    runs-on: ubuntu-latest
-    defaults:
-      run:
-        shell: bash
-    timeout-minutes: 15
+  check:
+    runs-on: macos-latest
+    timeout-minutes: 2
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with:
-          python-version: '3.11'
-      - run: pip install beautifulsoup4 duckdb pandas==2.2.3 scikit-learn==1.8.0 numpy==2.2.6
       - run: |
-          if [ "$GITHUB_EVENT_NAME" = schedule ] && [ -z "$OGD_API_KEY" ]; then
-            echo "::warning::Add OGD_API_KEY in Actions secrets to enable refresh"
-            exit 0
-          fi
-          python ml/pune.py
-          git add -f ml/pune.csv frontend/src/components/pune.json
-          git diff --cached --quiet && exit 0
-          git config user.name 'github-actions[bot]'
-          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git commit -m "Refresh Pune market observations and report"
-          git push
-        env:
-          OGD_API_KEY: ${{ github.event_name != 'push' && secrets.OGD_API_KEY || '' }}
+          curl --silent --show-error --max-time 15 --output /dev/null --write-out 'Government endpoint HTTP %{http_code}\n' 'https://api.data.gov.in/resource/9ef84268-d588-465a-a308-a864a43d0070?format=json&limit=1'
