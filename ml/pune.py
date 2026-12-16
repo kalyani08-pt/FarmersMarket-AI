@@ -85,42 +85,6 @@ def refresh(data,key):
     return pd.concat([data,new]).drop_duplicates(["day","crop"])
 
 
-def recent(data):
-    """Read published Pune reports, validating market, date, variety and units."""
-    import re
-    from bs4 import BeautifulSoup
-    rows = []
-    today = pd.Timestamp.now("Asia/Kolkata").tz_localize(None).normalize()
-    for crop in crops:
-        url = f"https://todaymarketrates.com/mandi/{crop.lower()}/pune-maharashtra/"
-        with urlopen(url,timeout=20) as r:
-            page = BeautifulSoup(r.read().decode("utf8"),"html.parser")
-        title = page.title.get_text(strip=True)
-        match = re.search(r"\((\d{1,2} [A-Za-z]{3} \d{4})\)",title)
-        if not (match and title.startswith(crop) and "Pune Mandi" in title and "per kg" in title):
-            raise ValueError("Market or unit mismatch")
-        end = pd.to_datetime(match[1],format="%d %b %Y")
-        tables = page.select("table")
-        if not tables[0].get_text(" ",strip=True).startswith("Variety Grade Min Max Modal Local Local"):
-            raise ValueError("Check variety")
-        if not tables[1].get_text(" ",strip=True).startswith("Date Modal Min Max"):
-            raise ValueError("Check columns")
-        for tr in tables[1].select("tr"):
-            cells = [c.get_text(strip=True) for c in tr.select("td,th")]
-            if not cells or cells[0]=="Date":
-                continue
-            day = pd.to_datetime(f"{cells[0]} {end.year}",format="%d %b %Y")
-            if day>end:
-                day -= pd.DateOffset(years=1)
-            modal,low,high = [round(float(v.replace(",","").removeprefix("₹"))*100,2) for v in cells[1:]]
-            if end-pd.Timedelta(days=30)<=day<=end<=today and 0<low<=modal<=high and np.isfinite(high):
-                rows.append((day,crop,modal))
-    if len({r[1] for r in rows})!=3:
-        raise ValueError("Incomplete recent reports")
-    print("Matched public reports",len(rows))
-    return pd.concat([data,pd.DataFrame(rows,columns=["day","crop","price"])]).drop_duplicates(["day","crop"])
-
-
 def forecast(s,h):
     daily = s.asfreq("D")
     angle = daily.index.dayofyear*2*np.pi/365.25
@@ -166,13 +130,10 @@ def forecast(s,h):
 if __name__=="__main__":
     data = pd.read_csv(csv,parse_dates=["day"]) if csv.exists() else archive()
     if os.getenv("OGD_API_KEY"):
-        try:
-            data = refresh(data,os.environ["OGD_API_KEY"])
-        except (RuntimeError, ValueError, KeyError) as exc:
-            print("::warning::OGD unavailable. Using published Pune reports",type(exc).__name__)
-            data = recent(data)
-    elif os.getenv("GITHUB_ACTIONS"):
-        data = recent(data)
+        data = refresh(data,os.environ["OGD_API_KEY"])
+        today = pd.Timestamp.now("Asia/Kolkata").tz_localize(None).normalize()
+        if any((today-data[data.crop==c].day.max()).days>3 for c in crops):
+            print("::warning::Some crop dates are stale. Check publication dates.")
     data = data.sort_values(["day","crop"])
     if data.duplicated(["day","crop"]).any() or not (data.price>0).all():
         raise ValueError("Invalid series")
