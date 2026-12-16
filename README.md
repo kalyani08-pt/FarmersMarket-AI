@@ -1,14 +1,14 @@
 # FarmersMarket AI
 
-[Open the live demo](https://farmersmarket-ai.onrender.com/) · [Browse the API](backend/app.py) · [Explore the forecasts](#price-forecasting) · [Run locally](#run-locally)
+Shop from several farms in one checkout. Each farmer manages their own orders and inventory, and can compare Pune wholesale price forecasts with recent market prices.
 
-A consumer can buy from several farms in one checkout. Each farmer receives a separate order and manages their own stock. The farmer dashboard also compares experimental wholesale price forecasts with a simple benchmark — carrying forward the last reported price.
+**[Open the marketplace](https://farmersmarket-ai.onrender.com/)** · **[Watch the 58-second demo](https://raw.githubusercontent.com/kalyani08-pt/FarmersMarket-AI/main/docs/demo/FarmersMarket-AI-Demo.mp4)** · [Forecast results](#price-forecasting) · [Local setup](#run-locally) · [API](backend/app.py)
 
-**Portfolio demo.** Sign in with a test account and use fictional delivery details. The selected role is fixed for that account. Checkout records an order without collecting payment. The free Render service may take a minute to wake up.
+[![FarmersMarket storefront — open the video walkthrough](docs/images/marketplace.jpg)](https://raw.githubusercontent.com/kalyani08-pt/FarmersMarket-AI/main/docs/demo/FarmersMarket-AI-Demo.mp4)
 
-![Consumer marketplace with category filters, search and produce cards](docs/images/marketplace.jpg)
+*The video follows a sample milk order from cart to fulfilment, then compares 7-day and 30-day price forecasts. The demo uses fictional accounts and a saved market report.*
 
-*The screenshots use the React application with sample accounts, listings and orders. Forecasts use the saved market report. The live catalogue varies.*
+> To try the live app, use a test account and fictional delivery details. Each account has one fixed role. Checkout records orders without collecting payment. Render may take a minute to wake up.
 
 ## Explore the application
 
