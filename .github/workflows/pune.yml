@@ -1,4 +1,4 @@
-name: Pune connectivity
+name: Pune public report check
 on:
   push:
     branches: [fix/pune-daily-feed]
@@ -6,8 +6,22 @@ on:
 permissions: {}
 jobs:
   check:
-    runs-on: macos-latest
-    timeout-minutes: 2
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
     steps:
       - run: |
-          curl --silent --show-error --max-time 15 --output /dev/null --write-out 'Government endpoint HTTP %{http_code}\n' 'https://api.data.gov.in/resource/9ef84268-d588-465a-a308-a864a43d0070?format=json&limit=1'
+          pip install -q beautifulsoup4
+          python - <<'PY'
+          from urllib.request import urlopen
+          from bs4 import BeautifulSoup
+          for crop in ['onion','tomato','potato']:
+              try:
+                  with urlopen(f'https://www.marketbhav.com/mandi-bhav/{crop}/maharashtra/pune',timeout=15) as r:
+                      s=BeautifulSoup(r.read(),'html.parser')
+                  print("Government endpoint HTTP",s.title.get_text()[:70])
+                  for table in s.select("table")[:2]:
+                      for tr in table.select("tr")[:3]:
+                          print("Pune rows",[t.get_text(" ",strip=True) for t in tr.select("td,th")][:7])
+              except Exception as e:
+                  print("Error:",type(e).__name__,str(e)[:70])
+          PY
