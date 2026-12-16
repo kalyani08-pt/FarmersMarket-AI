@@ -48,8 +48,11 @@ def refresh(data,key):
             try:
                 with urlopen(url+query,timeout=45) as r:
                     page = json.load(r)
-            except Exception:
-                raise RuntimeError("Check OGD feed, quota and key") from None
+            except Exception as exc:
+                raise RuntimeError(f"OGD request failed for {crop}: {type(exc).__name__}, HTTP {getattr(exc, 'code', 'unknown')}") from None
+            if "records" not in page:
+                raise RuntimeError(f"No records field returned for {crop}")
+            print(crop, "page size", len(page["records"]), "offset", offset)
             for row in page["records"]:
                 d = {k.lower():str(v).strip() for k,v in row.items()}
                 if (d["state"]!="Maharashtra" or d["district"]!="Pune" or d["commodity"]!=crop
@@ -117,12 +120,15 @@ if __name__=="__main__":
     data = pd.read_csv(csv,parse_dates=["day"]) if csv.exists() else archive()
     if os.getenv("OGD_API_KEY"):
         data = refresh(data,os.environ["OGD_API_KEY"])
+    else:
+        print("Offline archive only. No OGD_API_KEY configured.")
     data = data.sort_values(["day","crop"])
     if data.duplicated(["day","crop"]).any() or not (data.price>0).all():
         raise ValueError("Invalid series")
     report = {}
     for crop in crops:
         s = data[data.crop==crop].set_index("day").price.rename(crop)
+        print(crop, "last report", s.index[-1].date(), "observations", len(s))
         history = [[d.date().isoformat(),v] for d,v in s.loc[s.index[-1]-pd.Timedelta(days=60):].items()]
         report[crop] = dict(history=history,outlook=[forecast(s,h) for h in (7,30)])
     output.write_text(json.dumps(report,allow_nan=False,indent=2)+"\n")
