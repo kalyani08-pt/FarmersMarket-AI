@@ -1,17 +1,59 @@
-import {useState} from 'react'
-import data from './pune.json'
+import {useState, useEffect} from 'react'
+import bundled from './pune.json'
 
 const money = n => '₹' + n.toLocaleString('en-IN',{maximumFractionDigits:2})
 const date = d => new Date(d+'T00:00:00Z').toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'})
 const day = d => Date.parse(d)/86400000
 
+const reportUrl = 'https://raw.githubusercontent.com/kalyani08-pt/FarmersMarket-AI/main/frontend/src/components/pune.json'
+const validDay = d => typeof d==='string' && /^\d{4}-\d{2}-\d{2}$/.test(d) && Number.isFinite(day(d))
+
+function newer(report, previous) {
+  const next = {...previous}
+  const today = Math.floor((Date.now()+19800000)/86400000)
+  for (const crop of Object.keys(previous)) {
+    const {history,outlook} = report?.[crop] ?? {}
+    if (!Array.isArray(history) || !history.length || history.length>61 ||
+        !history.every((row,i)=>Array.isArray(row) && validDay(row[0]) &&
+          Number.isFinite(row[1]) && row[1]>0 && (!i || row[0]>history[i-1][0]))) continue
+    const latest = history.at(-1)[0]
+    if (latest<=previous[crop].history.at(-1)[0] || day(latest)>today) continue
+    if (!Array.isArray(outlook) || outlook.length!==2 ||
+        !outlook.every((f,i)=>validDay(f?.date) && day(f.date)-day(latest)===[7,30][i] &&
+          (f.estimate===null || (Number.isFinite(f.estimate) && f.estimate>=0)) &&
+          Number.isFinite(f.radius) && f.radius>=0 && Number.isFinite(f.coverage) &&
+          Number.isInteger(f.n) && typeof f.model==='string' && f.metrics?.[f.model] &&
+          Object.values(f.metrics).every(m=>Array.isArray(m) && m.length===3 && m.every(Number.isFinite)))) continue
+    next[crop] = {history,outlook}
+  }
+  return next
+}
+
 export default function PuneOutlook(){
+  const [data,setData] = useState(bundled)
+  useEffect(()=>{
+    const controller = new AbortController()
+    const update = async () => {
+      try {
+        const response = await fetch(reportUrl,{credentials:'omit',referrerPolicy:'no-referrer',
+          signal:controller.signal,cache:'no-cache'})
+        if (!response.ok) return
+        const report = await response.json()
+        if (!controller.signal.aborted) setData(old=>newer(report,old))
+      } catch {
+        // Preserve the last validated report when the public feed is offline.
+      }
+    }
+    update()
+    const timer = setInterval(update, 3600000)
+    return ()=>{ clearInterval(timer); controller.abort() }
+  },[])
   const [crop, select] = useState('Onion')
   const [index, horizon] = useState(0)
   const [cursor, inspect] = useState(null)
   const {history,outlook} = data[crop]
   const [asOf,last] = history.at(-1)
-  const [when,value] = history[cursor ?? history.length-1]
+  const [when,value] = history[Math.min(cursor ?? history.length-1,history.length-1)]
   const f = outlook[index]
   const price = f.estimate
   const age = Math.floor((Date.now()+19800000)/86400000)-day(asOf)
@@ -30,7 +72,7 @@ export default function PuneOutlook(){
         <option value="0">7 days ahead</option><option value="1">30 days ahead</option>
       </select>
     </div>
-    <p>Local variety · Wholesale modal price per quintal · AGMARKNET</p>
+    <p>Local variety · Wholesale modal price per quintal · AGMARKNET / Market Bhav</p>
     {stale && <p><strong>Historical projection only.</strong> Latest observation is outside the three-day freshness window.</p>}
     <p>{date(asOf)} · {money(last)} → {date(f.date)} · <strong>{price==null?'Insufficient recent data':money(price)}</strong>
       {price!=null && ' ('+(price>last?'+':'')+((price/last-1)*100).toFixed(1)+'%)'}</p>
@@ -44,7 +86,7 @@ export default function PuneOutlook(){
         <circle cx={x(when)} cy={y(value)} r="6" fill="white" stroke="#225b40" strokeWidth="3"/>
       </svg>
       <label>Reported · {date(when)} · {money(value)}
-        <input style={{width:'100%'}} type="range" min="0" max={history.length-1} value={cursor ?? history.length-1} onChange={e=>inspect(+e.target.value)}/>
+        <input style={{width:'100%'}} type="range" min="0" max={history.length-1} value={Math.min(cursor ?? history.length-1,history.length-1)} onChange={e=>inspect(+e.target.value)}/>
       </label>
       <p>Dashed line to estimate · Empirical range {money(Math.max(0,price-f.radius))} – {money(price+f.radius)}. It covered {Math.round(f.coverage*100)}% of test prices.</p>
     </>}

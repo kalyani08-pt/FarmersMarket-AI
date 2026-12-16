@@ -1,7 +1,7 @@
 name: Pune market report
 on:
   push:
-    branches: [feature/pune-price-outlook]
+    branches: [fix/pune-daily-feed]
     paths: ['.github/workflows/pune.yml','ml/pune.py']
   workflow_dispatch:
   schedule:
@@ -23,11 +23,22 @@ jobs:
           python-version: '3.11'
       - run: pip install beautifulsoup4 duckdb pandas==2.2.3 scikit-learn==1.8.0 numpy==2.2.6
       - run: |
-          if [ "$GITHUB_EVENT_NAME" = schedule ] && [ -z "$OGD_API_KEY" ]; then
-            echo "::warning::Add OGD_API_KEY in Actions secrets to enable refresh"
-            exit 0
+          if [ "$GITHUB_EVENT_NAME" = push ]; then
+            python - <<'PY'
+          import pandas as pd
+          data = pd.read_csv("ml/pune.csv")
+          data[data.day < "2026-12-14"].to_csv("ml/pune.csv",index=False)
+          PY
           fi
           python ml/pune.py
+          if [ "$GITHUB_EVENT_NAME" = push ]; then
+            python - <<'PY'
+          import pandas as pd
+          data = pd.read_csv("ml/pune.csv")
+          assert all(data.groupby("crop").day.max() >= "2026-12-14")
+          PY
+            exit 0
+          fi
           git add -f ml/pune.csv frontend/src/components/pune.json
           git diff --cached --quiet && exit 0
           git config user.name 'github-actions[bot]'
@@ -35,4 +46,5 @@ jobs:
           git commit -m "Refresh Pune market observations and report"
           git push
         env:
+          PUNE_REFRESH: '1'
           OGD_API_KEY: ${{ github.event_name != 'push' && secrets.OGD_API_KEY || '' }}
