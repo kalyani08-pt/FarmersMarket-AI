@@ -131,7 +131,7 @@
         "model": "Gradient boosting",
         "validation": {
           "Last price": 939.4736842105264,
-          "Linear regression": 972.7333816585174,
+          "Linear regression": 972.7333816585178,
           "Random forest": 661.2432901650006,
           "Gradient boosting": 652.0960186982596
         },
@@ -257,7 +257,7 @@
         "model": "Last price",
         "validation": {
           "Last price": 194.57831325301206,
-          "Linear regression": 392.72286475763707,
+          "Linear regression": 392.7228647576371,
           "Random forest": 578.7408261702473,
           "Gradient boosting": 865.7093151899581
         },
@@ -293,7 +293,7 @@
         "model": "Gradient boosting",
         "validation": {
           "Last price": 538.5964912280701,
-          "Linear regression": 384.29330951230844,
+          "Linear regression": 384.2933095123086,
           "Random forest": 286.4599011125327,
           "Gradient boosting": 266.272245313434
         },
